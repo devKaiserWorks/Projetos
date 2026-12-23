@@ -93,39 +93,50 @@ while repeticao == 'S':
                 print(" | ".join(linha))
             print('=' * (28 * len(turmas)) + '\n')
             
-            turma_origem = input('Digite a Turma desejada: ').upper().strip() # Escolhe a Turma para a transferência.
-            nome_aluno = input('Digite o nome do Aluno: ').title().strip() # Nome do Aluno para transferir a outra Turma.
+            turma_origem = input('Digite a Turma desejada: ').upper().strip()
+            nome_aluno = input('Digite o nome do Aluno: ').title().strip()
 
-            # Procura o Aluno na Lista.
+            # Procura o aluno e a turma de origem.
+            obj_origem = None
+            index_aluno = None
             ra_aluno = None
+
             for t in turmas:
                 if t['Turma'] == turma_origem:
                     if nome_aluno in t['Aluno(s)']:
+                        obj_origem = t
                         index_aluno = t['Aluno(s)'].index(nome_aluno)
                         ra_aluno = t['RA'][index_aluno]
-                        
-                        # Remove Aluno da Turma anterior.
-                        t['Aluno(s)'].pop(index_aluno)
-                        t['RA'].pop(index_aluno)
-                        break
-                        
-            if ra_aluno is not None:
-                turma_destino = input('Digite a Turma que o Aluno será tranferido: ').upper().strip()
+                    break
+
+            if obj_origem is not None:
+                turma_destino = input('Digite a Turma que o Aluno será transferido: ').upper().strip()
                 
-                # Escolhe para qual Turma o Aluno irá.
+                # Procura a turma de destino
+                obj_destino = None
                 for t in turmas:
                     if t['Turma'] == turma_destino:
-                        t['Aluno(s)'].append(nome_aluno)
-                        t['RA'].append(ra_aluno)
-                        print(f'\nO Aluno {nome_aluno} foi transferido da Turma {turma_origem} para a Turma {turma_destino}!')
-                                                
-                for t in turmas:
-                    print(f"\n--- Turma {t['Turma']} ---")
+                        obj_destino = t
+                        break
 
-                    for aluno, r_a in zip(t['Aluno(s)'], t['RA']):
-                        print(f'Aluno: {aluno:<15} | RA: {r_a}')
+                # Só faz a troca se a turma de destino realmente existir!
+                if obj_destino is not None:
+                    obj_origem['Aluno(s)'].pop(index_aluno)
+                    obj_origem['RA'].pop(index_aluno)
+
+                    obj_destino['Aluno(s)'].append(nome_aluno)
+                    obj_destino['RA'].append(ra_aluno)
+
+                    print(f'\nO Aluno {nome_aluno} foi transferido da Turma {turma_origem} para a Turma {turma_destino}!')
+
+                    for t in turmas:
+                        print(f"\n--- Turma {t['Turma']} ---")
+                        for aluno, r_a in zip(t['Aluno(s)'], t['RA']):
+                            print(f'Aluno: {aluno:<15} | RA: {r_a}')
+                else:
+                    print(f'Turma de destino "{turma_destino}" não encontrada! Transferência cancelada.')
             else:
-                print("Aluno ou Turma de origem não encontrados.")
+                print('Aluno ou Turma de origem não encontrados.')
 
     elif escolha == '2': # Aulas.
 
@@ -202,8 +213,8 @@ while repeticao == 'S':
                         boletim[turma_nota_falta][aluno] = {'Nota': nota, 'Faltas': falta}
                     break
 
-                if not achou_turma:
-                    print(f'Turma {turma_nota_falta} não encontrada!')
+            if not achou_turma:
+                print(f'Turma {turma_nota_falta} não encontrada!')
 
             perguntar = input('Deseja adicionar Nota e Falta em outra turma? [S/N] ').upper().strip()
 
